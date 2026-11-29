@@ -24,8 +24,9 @@ Neden gerekli: fotoğraftan ölçülen ton açısı, 396 uzman etiketli Deep Arm
 3. **Sorular:** 4 alt ton sorusu cevaplanır.
 4. **Renk kartları:** 6 çift, "Sırayla" görünümünde. Süre tutulur.
 5. **Kayıt:** Siteyi gösteren sonuç tabloya yazılır (aşağıda).
-6. **Profesyonel sonuç:** Katılımcı kendi bildiği sonucu söyler.
-7. **Kısa görüşme:** Kartlar 1–5 arası ne kadar zordu? En zor çift hangisiydi? Neye bakacağını anladı mı?
+6. **Renk kartları, ikinci tur:** Aynı oturumda, aynı ışıkta kart testi sıfırdan bir kez daha yapılır. Katılımcıya ilk turdaki cevapları gösterilmez. İkinci turun cevapları ve sonucu ayrıca yazılır.
+7. **Profesyonel sonuç:** Katılımcı kendi bildiği sonucu söyler.
+8. **Kısa görüşme:** Kartlar 1–5 arası ne kadar zordu? En zor çift hangisiydi? Neye bakacağını anladı mı?
 
 ## Kayıt tablosu (her katılımcı için bir satır)
 
@@ -37,9 +38,11 @@ Neden gerekli: fotoğraftan ölçülen ton açısı, 396 uzman etiketli Deep Arm
 | Profesyonel alt ton | Soğuk |
 | Profesyonel sezon | Serin Kış |
 | Site alt ton | Nötr-soğuk |
-| Site güven | Yüksek |
+| Site girdi uyumu | Çelişkili |
 | Site sezon | Serin Kış |
 | Kart cevapları (6) | A, B, A, A, aynı, A |
+| Kart cevapları, 2. tur (6) | A, A, A, B, A, A |
+| Site alt ton, 2. tur | Soğuk |
 | Soru cevapları (4) | soğuk, sıcak, soğuk, hayır |
 | Fotoğraf ton açısı | 48° |
 | Kart süresi | 2 dk 40 sn |
@@ -56,6 +59,7 @@ Fotoğraf saklanmaz; site fotoğrafı cihazdan çıkarmıyor. Tabloya yalnızca 
 - **Sezon, 4 aile:** İlkbahar / Yaz / Sonbahar / Kış aynı mı?
 - **Sezon, tam:** 10 sezondan aynısı mı?
 - **Girdi uyumu bir şey söylüyor mu:** "Uyumlu" sonuçlar "tek kaynak", "çelişkili" ve "belirsiz" olanlardan daha mı isabetli? Bu ölçülene kadar uyum, doğruluk anlamına gelmez ve öyle sunulmaz.
+- **Kart testi kendi içinde tutarlı mı:** Aynı kişi iki turda kaç çiftte aynı cevabı verdi (örneğin 6 çiftin 4'ü)? Alt ton ve girdi uyumu iki turda aynı mı çıktı? Doğruluktan önce bu gelir: kişi kendi cevabında tutarlı değilse, profesyonel sonuçla eşleşme de büyük ölçüde şansa kalır. Sayıyla raporlanır.
 - **Hangi kart işe yarıyor:** Her çiftin cevabı profesyonel alt tonla ne sıklıkla aynı yönü gösteriyor? Şans seviyesindeki çiftler çıkarılır ya da değiştirilir.
 - **Sorular mı kartlar mı:** İkisinin ayrı ayrı isabeti; ağırlıklar buna göre ayarlanır.
 - **Fotoğrafın sezona katkısı:** Saç açıklığı ve kontrastın sezon ailesini doğru gösterip göstermediği.
