@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "sweep": "node --experimental-strip-types --no-warnings scripts/evidence-sweep.ts"
+    "sweep": "node --experimental-strip-types --no-warnings scripts/evidence-sweep.ts",
+    "sweep:fixed": "node --experimental-strip-types --no-warnings scripts/drape-fixed.ts"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.2.2",
