@@ -102,7 +102,7 @@ The old rule was "high" whenever at least three drape pairs were answered and th
 pnpm sweep:fixed
 ```
 
-With four cool drape answers, a warm quiz always shows `conflict`, and the undertone moves at most one step (to neutral-cool, or stays cool in 3 of 22 cases). With an undecided drape test, the agreement line follows the quiz (`oneSource`), but the undertone mostly stays neutral (15 of 22), because "same" answers count as neutral votes at full weight. Whether "I can't see a difference" should count as evidence for a neutral undertone, or as no evidence, is an open design question.
+With four cool drape answers, a warm quiz always shows `conflict`, and the undertone moves at most one step (to neutral-cool, or stays cool in 3 of 22 cases). With an undecided drape test, the agreement line follows the quiz (`oneSource`), but the undertone mostly stays neutral (15 of 22), because "same" answers count as neutral votes at full weight. Whether "I can't see a difference" should count as evidence for a neutral undertone, or as no evidence, is an open design question. One consequence: with a cool-leaning quiz, skipping the drape test gives cool in 10 of 22 cases, while answering three pairs "same" never does (neutral in 15, neutral-cool in 7).
 
 The old rule is kept in [`scripts/legacy-confidence.ts`](scripts/legacy-confidence.ts) so the comparison stays reproducible.
 
@@ -117,6 +117,7 @@ The old rule is kept in [`scripts/legacy-confidence.ts`](scripts/legacy-confiden
 | Drape test and quiz give the right undertone | **Not validated** |
 | `agree` results are more accurate than others | **Not validated** |
 | Individual drape pairs carry signal | **Not validated** |
+| "I can't see a difference" is evidence for a neutral undertone | **Not validated**, open design question (see `pnpm sweep:fixed`) |
 
 The planned blind user test is in [`docs/kullanici-testi.md`](docs/kullanici-testi.md) (Turkish): 15 to 20 people who already had a professional fabric draping, across skin tones, with their professional result revealed only after the test. Results will be reported as counts per label (for example 5 of 6), with participants who could not finish the drape pairs reported separately. Any drape pair that is changed or dropped based on this group will be rechecked with a fresh group.
 
@@ -129,7 +130,9 @@ src/lib/colorAnalysis.ts      skin, hair and eye sampling from landmarks
 src/components/TryOn.tsx      main flow and result screen
 src/components/analysis/      photo analysis, drape test, calibration, dataset eval
 src/app/kalibrasyon/          calibration and dataset evaluation page
-scripts/                      evidence sweep (Node, no browser)
+scripts/evidence-sweep.ts     every drape + quiz input, old label vs new (pnpm sweep)
+scripts/drape-fixed.ts        drape held fixed, quiz varied (pnpm sweep:fixed)
+scripts/legacy-confidence.ts  the old confidence rule, frozen for comparison
 docs/kullanici-testi.md       blind user test plan
 ```
 
