@@ -94,6 +94,16 @@ The old rule was "high" whenever at least three drape pairs were answered and th
 
 **What this sweep does and does not show.** It counts every input combination once. It describes what the label could mean, not how often real users saw each label. It says nothing about accuracy.
 
+### Holding the drape test fixed
+
+`scripts/drape-fixed.ts` holds a few drape answer sets fixed and runs all 64 quiz answer sets against each, grouped by which way the quiz leans:
+
+```bash
+pnpm sweep:fixed
+```
+
+With four cool drape answers, a warm quiz always shows `conflict`, and the undertone moves at most one step (to neutral-cool, or stays cool in 3 of 22 cases). With an undecided drape test, the agreement line follows the quiz (`oneSource`), but the undertone mostly stays neutral (15 of 22), because "same" answers count as neutral votes at full weight. Whether "I can't see a difference" should count as evidence for a neutral undertone, or as no evidence, is an open design question.
+
 The old rule is kept in [`scripts/legacy-confidence.ts`](scripts/legacy-confidence.ts) so the comparison stays reproducible.
 
 ## What is and isn't validated
