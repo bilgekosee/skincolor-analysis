@@ -132,25 +132,36 @@ export type UndertoneVerdict = {
   // reference (a professional draping). False until the blind user test in
   // docs/kullanici-testi.md has been run.
   validated: false;
+  // Which way each source leans, using LEAN_MARGIN.
+  directions: { drape: Direction; quiz: Direction };
   conflict: boolean;
   sources: SourceSummary[];
   // Drape answers on contrast: true = high contrast / bright, null = no signal.
   highContrast: boolean | null;
 };
 
-// A source "leans" only past this margin; inside it the source is undecided.
-export const LEAN_MARGIN = 0.25;
+// A source "leans" only past this margin; inside it the source is undecided
+// and its row reads "nötr". The same margin sets the neutral band of the
+// per-source label and of the combined undertone, so a row that reads
+// "nötr-soğuk" is always counted as leaning cool. (An earlier version used
+// 0.2 for the label and 0.25 for agreement, so a drape lean of exactly 0.25
+// read "nötr-soğuk" but counted as undecided.)
+export const LEAN_MARGIN = 0.2;
+const STRONG = 0.6;
 
 function leanLabel(lean: number | null) {
   if (lean === null) return "—";
-  if (lean > 0.6) return "soğuk";
-  if (lean > 0.2) return "nötr-soğuk";
-  if (lean >= -0.2) return "nötr";
-  if (lean >= -0.6) return "nötr-sıcak";
+  if (lean > STRONG) return "soğuk";
+  if (lean > LEAN_MARGIN) return "nötr-soğuk";
+  if (lean >= -LEAN_MARGIN) return "nötr";
+  if (lean >= -STRONG) return "nötr-sıcak";
   return "sıcak";
 }
 
-const direction = (lean: number | null) => (lean === null || Math.abs(lean) <= LEAN_MARGIN ? 0 : Math.sign(lean));
+// −1 warm, 0 undecided or missing, +1 cool.
+export type Direction = -1 | 0 | 1;
+export const direction = (lean: number | null): Direction =>
+  lean === null || Math.abs(lean) <= LEAN_MARGIN ? 0 : lean > 0 ? 1 : -1;
 
 export function agreementOf(drapeLean: number | null, quizLean: number | null): InputAgreement {
   const d = direction(drapeLean);
@@ -221,8 +232,16 @@ export function combineEvidence({
   const lean = sum / weight;
 
   let undertone: Undertone =
-    lean > 0.6 ? "cool" : lean > 0.2 ? "neutralCool" : lean >= -0.2 ? "neutral" : lean >= -0.6 ? "neutralWarm" : "warm";
-  if (quiz[3] === "olive" && lean <= 0.2) undertone = "olive";
+    lean > STRONG
+      ? "cool"
+      : lean > LEAN_MARGIN
+        ? "neutralCool"
+        : lean >= -LEAN_MARGIN
+          ? "neutral"
+          : lean >= -STRONG
+            ? "neutralWarm"
+            : "warm";
+  if (quiz[3] === "olive" && lean <= LEAN_MARGIN) undertone = "olive";
 
   const agreement = agreementOf(drapeLean, quizLean);
 
@@ -238,6 +257,7 @@ export function combineEvidence({
     agreement,
     completeness,
     validated: false,
+    directions: { drape: direction(drapeLean), quiz: direction(quizLean) },
     conflict: agreement === "conflict",
     sources,
     highContrast,

@@ -52,7 +52,7 @@ The result screen used to show a single **confidence** label (high, medium, low)
    - `unclear` neither leans
 3. **Validated:** what has been checked against an independent reference. Currently nothing.
 
-A source leans only when its mean vote is beyond ±0.25.
+A source leans only when its mean vote is beyond ±0.2. The same margin sets the neutral band of each source row and of the combined undertone, so a row that reads "nötr-soğuk" always counts as leaning cool. An earlier version used 0.2 for the row label and 0.25 for agreement, so a drape lean of exactly 0.25 read "nötr-soğuk" on screen but counted as undecided. The margin itself is a design choice and has not been tested against real results.
 
 ### Why the confidence label was removed
 
@@ -73,13 +73,22 @@ Old confidence label
 Of the old 'high' results
   every answered drape pair was "same"         320 (3.3%)
   no quiz answers at all                       189 (2.0%)
-  drape test undecided (|lean| <= 0.25)        5056 (52.3%)
-  drape undecided, quiz alone decides          3476 (35.9%)
+  drape test undecided (|lean| <= 0.2)         3008 (31.1%)
+  drape undecided, quiz alone decides          2068 (21.4%)
   by new input agreement:
-    agree      2420 (25.0%)
-    oneSource  5676 (58.7%)
-    unclear    1580 (16.3%)
+    agree      3124 (32.3%)
+    oneSource  4908 (50.7%)
+    unclear    940 (9.7%)
+    conflict   704 (7.3%)
+
+New input agreement
+  agree      4092 (25.0%)
+  conflict   4092 (25.0%)
+  oneSource  6800 (41.5%)
+  unclear    1399 (8.5%)
 ```
+
+About a third of the old "high" results had drape and quiz agreeing. 704 of them had the two sources leaning opposite ways.
 
 The old rule was "high" whenever at least three drape pairs were answered and the sources did not openly conflict. So it mostly measured how much was filled in. Answering three pairs with "same" and skipping the quiz returned **neutral, high confidence** with no directional input at all.
 
@@ -94,6 +103,7 @@ The old rule is kept in [`scripts/legacy-confidence.ts`](scripts/legacy-confiden
 | Photo hue angle does not separate warm from cool | Measured, 396 photos, Deep Armocromia |
 | Photo lightness and contrast carry some season signal | Measured, 41% on 4 seasons vs 25% chance |
 | Old confidence label mostly measured completeness | Measured, exhaustive input sweep |
+| ±0.2 is the right margin for "leaning" | **Not validated**, design choice |
 | Drape test and quiz give the right undertone | **Not validated** |
 | `agree` results are more accurate than others | **Not validated** |
 | Individual drape pairs carry signal | **Not validated** |

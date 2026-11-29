@@ -272,12 +272,27 @@ const AGREEMENT_LABEL: Record<InputAgreement, string> = {
   unclear: "belirsiz",
 };
 
-const AGREEMENT_TEXT: Record<InputAgreement, string> = {
-  agree: "Renk kartları ve sorular aynı yönü gösteriyor. Bu, sonucun doğru olduğu anlamına gelmiyor; yalnızca iki girdinin birbirini tuttuğunu gösteriyor.",
-  conflict: "Renk kartları ve sorular ters yönleri gösteriyor.",
-  oneSource: "Yalnızca bir kaynak net bir yön gösteriyor; diğeri eksik ya da kararsız.",
-  unclear: "Hiçbir girdi net bir yön göstermiyor.",
-};
+const DIRECTION_WORD = { 1: "soğuk", [-1]: "sıcak" } as const;
+
+function agreementText(v: UndertoneVerdict) {
+  const { drape, quiz } = v.directions;
+  switch (v.agreement) {
+    case "agree":
+      return `Renk kartları ve sorular aynı yönü gösteriyor (${DIRECTION_WORD[drape as 1 | -1]}). Bu, sonucun doğru olduğu anlamına gelmiyor; yalnızca iki girdinin birbirini tuttuğunu gösteriyor.`;
+    case "conflict":
+      return `Renk kartları ${DIRECTION_WORD[drape as 1 | -1]}, sorular ${DIRECTION_WORD[quiz as 1 | -1]} yönü gösteriyor.`;
+    case "oneSource": {
+      const [leaning, other, otherCount] =
+        drape !== 0
+          ? ["renk kartları", "sorular", v.completeness.quizAnswered]
+          : ["sorular", "renk kartları", v.completeness.drapeAnswered];
+      const dir = DIRECTION_WORD[(drape !== 0 ? drape : quiz) as 1 | -1];
+      return `Yalnızca ${leaning} net bir yön gösteriyor (${dir}); ${other} ${otherCount ? "kararsız" : "eksik"}.`;
+    }
+    case "unclear":
+      return "Hiçbir girdi net bir yön göstermiyor.";
+  }
+}
 
 function choiceSummary(v: UndertoneVerdict) {
   const c = v.completeness;
@@ -554,7 +569,7 @@ export default function TryOn() {
                   </div>
                   <div>
                     <dt className="inline font-medium text-stone-700">Hangi girdiler uyuştu: </dt>
-                    <dd className="inline text-stone-600">{AGREEMENT_TEXT[verdict.agreement]}</dd>
+                    <dd className="inline text-stone-600">{agreementText(verdict)}</dd>
                   </div>
                   <div>
                     <dt className="inline font-medium text-stone-700">Doğrulanan: </dt>
