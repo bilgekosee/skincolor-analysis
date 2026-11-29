@@ -1,36 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Colorskin Analysis
 
-## Getting Started
+A browser app for personal colour analysis. You measure or pick your skin tone, find your undertone and season, and try colours on a 3D model with your colouring: tops, makeup, hair colour and jewellery.
 
-First, run the development server:
+Everything runs on your device. Photos never leave the browser.
+
+> **Status:** work in progress. The undertone result has **not** been validated against professional colour analysis yet. See [What is and isn't validated](#what-is-and-isnt-validated).
+
+## Stack
+
+- Next.js, React, TypeScript, Tailwind
+- three.js through React Three Fiber for the 3D models (Draco compressed glTF)
+- MediaPipe Face Landmarker for on-device face detection
+- Models built in Blender from Blender Studio's CC0 Human Base Meshes
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How the undertone is decided
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Source: [`src/lib/evidence.ts`](src/lib/evidence.ts)
 
-## Learn More
+| Source | What it is | Weight |
+|---|---|---|
+| Drape test | You judge your own face next to paired colours, like a colour analyst with fabric | 1 per pair |
+| Quiz | Vein colour, gold vs silver, sun reaction | 0.75 per answer |
+| Photo hue angle | Measured from the photo | **Does not vote** (see below) |
 
-To learn more about Next.js, take a look at the following resources:
+The photo still feeds the **season** through skin lightness, hair lightness and contrast.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Why the photo does not vote on undertone
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+On 396 expert labelled photos from the Deep Armocromia dataset, the measured skin hue angle had the same distribution for every season (median 48 to 49 degrees). The best single hue cut separated warm from cool 49% of the time with leave one out validation, which is chance. Lightness and contrast predicted the right season out of four 41% of the time, against 25% chance.
 
-## Deploy on Vercel
+You can rerun this on the calibration page (`/kalibrasyon`). The dataset is not included in this repo. It is available for research use from its authors: [Deep Armocromia](https://lorenzo-stacchio.github.io/Deep-Armocromia) (Stacchio et al., ECCV Workshops 2024). Load its `annotations.csv` and the RGB image folder on that page; images are processed in the browser.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## What the result screen reports
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The result screen used to show a single **confidence** label (high, medium, low). It now shows three separate things:
+
+1. **Your choice:** how many drape pairs you answered and how many of those picked a side
+2. **Input agreement:** whether the drape test and the quiz lean the same way
+   - `agree` both lean the same way
+   - `conflict` they lean opposite ways
+   - `oneSource` only one of them leans; the other is missing or undecided
+   - `unclear` neither leans
+3. **Validated:** what has been checked against an independent reference. Currently nothing.
+
+A source leans only when its mean vote is beyond ±0.25.
+
+### Why the confidence label was removed
+
+`scripts/evidence-sweep.ts` runs every possible drape and quiz input (16,383 combinations with a result) through the logic and compares the old label with the new one:
+
+```bash
+pnpm sweep   # Node 22.6+
+```
+
+Output:
+
+```
+Old confidence label
+  high    9676 (59.1%)
+  medium  5610 (34.2%)
+  low     1097 (6.7%)
+
+Of the old 'high' results
+  every answered drape pair was "same"         320 (3.3%)
+  no quiz answers at all                       189 (2.0%)
+  drape test undecided (|lean| <= 0.25)        5056 (52.3%)
+  drape undecided, quiz alone decides          3476 (35.9%)
+  by new input agreement:
+    agree      2420 (25.0%)
+    oneSource  5676 (58.7%)
+    unclear    1580 (16.3%)
+```
+
+The old rule was "high" whenever at least three drape pairs were answered and the sources did not openly conflict. So it mostly measured how much was filled in. Answering three pairs with "same" and skipping the quiz returned **neutral, high confidence** with no directional input at all.
+
+**What this sweep does and does not show.** It counts every input combination once. It describes what the label could mean, not how often real users saw each label. It says nothing about accuracy.
+
+The old rule is kept in [`scripts/legacy-confidence.ts`](scripts/legacy-confidence.ts) so the comparison stays reproducible.
+
+## What is and isn't validated
+
+| Claim | Status |
+|---|---|
+| Photo hue angle does not separate warm from cool | Measured, 396 photos, Deep Armocromia |
+| Photo lightness and contrast carry some season signal | Measured, 41% on 4 seasons vs 25% chance |
+| Old confidence label mostly measured completeness | Measured, exhaustive input sweep |
+| Drape test and quiz give the right undertone | **Not validated** |
+| `agree` results are more accurate than others | **Not validated** |
+| Individual drape pairs carry signal | **Not validated** |
+
+The planned blind user test is in [`docs/kullanici-testi.md`](docs/kullanici-testi.md) (Turkish): 15 to 20 people who already had a professional fabric draping, across skin tones, with their professional result revealed only after the test. Results will be reported as counts per label (for example 5 of 6), with participants who could not finish the drape pairs reported separately. Any drape pair that is changed or dropped based on this group will be rechecked with a fresh group.
+
+## Project layout
+
+```
+src/lib/evidence.ts           undertone decision, input agreement
+src/lib/color.ts              CIELAB conversion, season thresholds
+src/lib/colorAnalysis.ts      skin, hair and eye sampling from landmarks
+src/components/TryOn.tsx      main flow and result screen
+src/components/analysis/      photo analysis, drape test, calibration, dataset eval
+src/app/kalibrasyon/          calibration and dataset evaluation page
+scripts/                      evidence sweep (Node, no browser)
+docs/kullanici-testi.md       blind user test plan
+```
+
+The interface is in Turkish.

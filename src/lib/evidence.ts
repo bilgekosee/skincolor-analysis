@@ -1,8 +1,12 @@
 import type { Undertone } from "./color";
 import type { QuizState } from "./palettes";
 
-// Combines undertone evidence into one answer with a confidence level. Each
-// source votes on a cool(+1) … warm(−1) scale:
+// Combines undertone evidence into one answer. It also reports how the inputs
+// relate (agreement), how much was answered (completeness) and whether the
+// result has been validated (not yet). It deliberately does not report a
+// "confidence": an earlier version did, and an exhaustive sweep
+// (scripts/evidence-sweep.ts) showed that label mostly measured how many
+// drape pairs were filled in. Each source votes on a cool(+1) … warm(−1) scale:
 //
 // - drape test: the user's own judgement of their face next to paired
 //   colours, as colour analysts do with fabric. Highest weight.
@@ -101,14 +105,41 @@ export type SourceSummary = {
   detail: string;
 };
 
+// How the inputs relate to each other. This says nothing about accuracy:
+// none of it has been checked against a professional draping yet.
+//
+// - agree:     drape and quiz both lean the same way
+// - conflict:  drape and quiz lean opposite ways
+// - oneSource: only one source leans; the other is missing or undecided
+// - unclear:   no source leans either way
+export type InputAgreement = "agree" | "conflict" | "oneSource" | "unclear";
+
+export type Completeness = {
+  // Temperature pairs answered, and how many of those picked a side
+  // (a "same" answer is answered but carries no direction).
+  drapeAnswered: number;
+  drapeDecided: number;
+  drapeTotal: number;
+  quizAnswered: number;
+  quizTotal: number;
+};
+
 export type UndertoneVerdict = {
   undertone: Undertone;
-  confidence: "high" | "medium" | "low";
+  agreement: InputAgreement;
+  completeness: Completeness;
+  // Whether this kind of result has been checked against an independent
+  // reference (a professional draping). False until the blind user test in
+  // docs/kullanici-testi.md has been run.
+  validated: false;
   conflict: boolean;
   sources: SourceSummary[];
   // Drape answers on contrast: true = high contrast / bright, null = no signal.
   highContrast: boolean | null;
 };
+
+// A source "leans" only past this margin; inside it the source is undecided.
+export const LEAN_MARGIN = 0.25;
 
 function leanLabel(lean: number | null) {
   if (lean === null) return "—";
@@ -117,6 +148,16 @@ function leanLabel(lean: number | null) {
   if (lean >= -0.2) return "nötr";
   if (lean >= -0.6) return "nötr-sıcak";
   return "sıcak";
+}
+
+const direction = (lean: number | null) => (lean === null || Math.abs(lean) <= LEAN_MARGIN ? 0 : Math.sign(lean));
+
+export function agreementOf(drapeLean: number | null, quizLean: number | null): InputAgreement {
+  const d = direction(drapeLean);
+  const q = direction(quizLean);
+  if (d !== 0 && q !== 0) return d === q ? "agree" : "conflict";
+  if (d !== 0 || q !== 0) return "oneSource";
+  return "unclear";
 }
 
 export function combineEvidence({
@@ -128,22 +169,35 @@ export function combineEvidence({
   quiz: QuizState;
   drape: DrapeAnswers;
 }): UndertoneVerdict | null {
-  const drapeVotes = DRAPE_PAIRS.filter((p) => p.kind === "temperature" && drape[p.id]).map((p) =>
-    drape[p.id] === "a" ? 1 : drape[p.id] === "b" ? -1 : 0,
-  );
+  const temperaturePairs = DRAPE_PAIRS.filter((p) => p.kind === "temperature");
+  const drapeVotes = temperaturePairs
+    .filter((p) => drape[p.id])
+    .map((p) => (drape[p.id] === "a" ? 1 : drape[p.id] === "b" ? -1 : 0));
   const quizVotes = quiz
     .slice(0, 3)
     .filter((v): v is "warm" | "cool" | "neutral" => v === "warm" || v === "cool" || v === "neutral")
     .map((v) => (v === "cool" ? 1 : v === "warm" ? -1 : 0));
 
   const mean = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
+  const drapeLean = mean(drapeVotes);
+  const quizLean = mean(quizVotes);
+  const completeness: Completeness = {
+    drapeAnswered: drapeVotes.length,
+    drapeDecided: drapeVotes.filter((v) => v !== 0).length,
+    drapeTotal: temperaturePairs.length,
+    quizAnswered: quizVotes.length,
+    quizTotal: 3,
+  };
+
   const sources: SourceSummary[] = [
     {
       label: "Renk kartları",
-      lean: mean(drapeVotes),
-      detail: drapeVotes.length ? `${drapeVotes.length}/4 çift` : "yapılmadı",
+      lean: drapeLean,
+      detail: drapeVotes.length
+        ? `${completeness.drapeAnswered}/${completeness.drapeTotal} çift · ${completeness.drapeDecided} tercih`
+        : "yapılmadı",
     },
-    { label: "Sorular", lean: mean(quizVotes), detail: quizVotes.length ? `${quizVotes.length}/3 soru` : "cevaplanmadı" },
+    { label: "Sorular", lean: quizLean, detail: quizVotes.length ? `${quizVotes.length}/3 soru` : "cevaplanmadı" },
     {
       label: "Fotoğraf",
       lean: null,
@@ -170,10 +224,7 @@ export function combineEvidence({
     lean > 0.6 ? "cool" : lean > 0.2 ? "neutralCool" : lean >= -0.2 ? "neutral" : lean >= -0.6 ? "neutralWarm" : "warm";
   if (quiz[3] === "olive" && lean <= 0.2) undertone = "olive";
 
-  const signs = sources.map((s) => s.lean).filter((l): l is number => l !== null && Math.abs(l) > 0.25).map(Math.sign);
-  const conflict = signs.includes(1) && signs.includes(-1);
-  const drapeDone = drapeVotes.length >= 3;
-  const confidence = drapeDone && !conflict ? "high" : drapeDone || (!conflict && sources.filter((s) => s.lean !== null).length >= 2) ? "medium" : "low";
+  const agreement = agreementOf(drapeLean, quizLean);
 
   const contrastVotes = DRAPE_PAIRS.filter((p) => p.kind === "contrast" && drape[p.id] && drape[p.id] !== "same").map(
     (p) => (drape[p.id] === "a" ? 1 : -1),
@@ -182,5 +233,13 @@ export function combineEvidence({
   const highContrast = contrastSum > 0 ? true : contrastSum < 0 ? false : null;
 
   for (const s of sources) if (s.label !== "Fotoğraf") s.detail = `${leanLabel(s.lean)} · ${s.detail}`;
-  return { undertone, confidence, conflict, sources, highContrast };
+  return {
+    undertone,
+    agreement,
+    completeness,
+    validated: false,
+    conflict: agreement === "conflict",
+    sources,
+    highContrast,
+  };
 }
