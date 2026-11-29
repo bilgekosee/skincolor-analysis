@@ -3,7 +3,7 @@
 // No photos, no people: this only shows what the labels can and cannot mean.
 //
 //   pnpm sweep            (Node 22.6+)
-import { combineEvidence, DRAPE_PAIRS, type DrapeAnswers, type DrapeChoice } from "../src/lib/evidence.ts";
+import { combineEvidence, DRAPE_PAIRS, LEAN_MARGIN, type DrapeAnswers, type DrapeChoice } from "../src/lib/evidence.ts";
 import { legacyConfidence } from "./legacy-confidence.ts";
 
 type Q = "cool" | "warm" | "neutral" | null;
@@ -44,8 +44,8 @@ for (const d of product(DRAPE, pairs.length))
       legacyHighByAgreement[v.agreement] = (legacyHighByAgreement[v.agreement] ?? 0) + 1;
       if (dv.every((x) => x === 0)) highBreakdown.allSame++;
       if (qv.length === 0) highBreakdown.noQuiz++;
-      if (Math.abs(mean(dv)) <= 0.25) highBreakdown.drapeUndecided++;
-      if (Math.abs(mean(dv)) <= 0.25 && Math.abs(mean(qv)) > 0.25) highBreakdown.quizOnly++;
+      if (Math.abs(mean(dv)) <= LEAN_MARGIN) highBreakdown.drapeUndecided++;
+      if (Math.abs(mean(dv)) <= LEAN_MARGIN && Math.abs(mean(qv)) > LEAN_MARGIN) highBreakdown.quizOnly++;
     }
   }
 
@@ -56,7 +56,7 @@ for (const k of ["high", "medium", "low"] as const) console.log(`  ${k.padEnd(7)
 console.log("\nOf the old 'high' results");
 console.log(`  every answered drape pair was "same"         ${pct(highBreakdown.allSame, legacy.high)}`);
 console.log(`  no quiz answers at all                       ${pct(highBreakdown.noQuiz, legacy.high)}`);
-console.log(`  drape test undecided (|lean| <= 0.25)        ${pct(highBreakdown.drapeUndecided, legacy.high)}`);
+console.log(`  drape test undecided (|lean| <= ${LEAN_MARGIN})         ${pct(highBreakdown.drapeUndecided, legacy.high)}`);
 console.log(`  drape undecided, quiz alone decides          ${pct(highBreakdown.quizOnly, legacy.high)}`);
 console.log("  by new input agreement:");
 for (const [k, n] of Object.entries(legacyHighByAgreement)) console.log(`    ${k.padEnd(10)} ${pct(n, legacy.high)}`);
