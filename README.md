@@ -117,9 +117,10 @@ The old rule is kept in [`scripts/legacy-confidence.ts`](scripts/legacy-confiden
 | Drape test and quiz give the right undertone | **Not validated** |
 | `agree` results are more accurate than others | **Not validated** |
 | Individual drape pairs carry signal | **Not validated** |
+| The drape test gives the same answer when one person repeats it | **Not validated**, repeat run added to the blind test |
 | "I can't see a difference" is evidence for a neutral undertone | **Not validated**, open design question (see `pnpm sweep:fixed`) |
 
-The planned blind user test is in [`docs/kullanici-testi.md`](docs/kullanici-testi.md) (Turkish): 15 to 20 people who already had a professional fabric draping, across skin tones, with their professional result revealed only after the test. Results will be reported as counts per label (for example 5 of 6), with participants who could not finish the drape pairs reported separately. Any drape pair that is changed or dropped based on this group will be rechecked with a fresh group.
+The planned blind user test is in [`docs/kullanici-testi.md`](docs/kullanici-testi.md) (Turkish): 15 to 20 people who already had a professional fabric draping, across skin tones, with their professional result revealed only after the test. Results will be reported as counts per label (for example 5 of 6), with participants who could not finish the drape pairs reported separately. Any drape pair that is changed or dropped based on this group will be rechecked with a fresh group. Each participant also repeats the drape test once in the same session, so test-retest consistency is reported before accuracy.
 
 ## Project layout
 
