@@ -5,7 +5,13 @@ import { useState } from "react";
 import { applyUndertone, hexToLab, seasonFor, toLch, UNDERTONES, type Undertone } from "@/lib/color";
 import type { AnalysisResult } from "@/lib/colorAnalysis";
 import type { DrapeImage } from "@/lib/faceDetection";
-import { combineEvidence, type DrapeAnswers, type DrapeChoice } from "@/lib/evidence";
+import {
+  combineEvidence,
+  type DrapeAnswers,
+  type DrapeChoice,
+  type InputAgreement,
+  type UndertoneVerdict,
+} from "@/lib/evidence";
 import {
   BROWS,
   CONTOUR,
@@ -259,6 +265,27 @@ type State = {
   appliedSeason: SeasonKey | null;
 };
 
+const AGREEMENT_LABEL: Record<InputAgreement, string> = {
+  agree: "uyumlu",
+  conflict: "çelişkili",
+  oneSource: "tek kaynak",
+  unclear: "belirsiz",
+};
+
+const AGREEMENT_TEXT: Record<InputAgreement, string> = {
+  agree: "Renk kartları ve sorular aynı yönü gösteriyor. Bu, sonucun doğru olduğu anlamına gelmiyor; yalnızca iki girdinin birbirini tuttuğunu gösteriyor.",
+  conflict: "Renk kartları ve sorular ters yönleri gösteriyor.",
+  oneSource: "Yalnızca bir kaynak net bir yön gösteriyor; diğeri eksik ya da kararsız.",
+  unclear: "Hiçbir girdi net bir yön göstermiyor.",
+};
+
+function choiceSummary(v: UndertoneVerdict) {
+  const c = v.completeness;
+  if (c.drapeAnswered === 0) return "Renk kartı testini yapmadın.";
+  const same = c.drapeAnswered - c.drapeDecided;
+  return `${c.drapeTotal} sıcak-soğuk çiftinden ${c.drapeAnswered} tanesini cevapladın, ${c.drapeDecided} tanesinde taraf seçtin${same ? `, ${same} tanesinde "aynı" dedin` : ""}.`;
+}
+
 const verdictOf = (st: State) => combineEvidence({ photo: st.photoReading, quiz: st.quiz, drape: st.drape });
 const utOf = (st: State) => (st.utManual ? st.ut : (verdictOf(st)?.undertone ?? st.ut));
 const skinOf = (st: State) => (st.skinMeasured ? st.skinHex : applyUndertone(st.skinHex, utOf(st)).hex);
@@ -500,14 +527,14 @@ export default function TryOn() {
                 {!s.utManual && (
                   <span
                     className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                      verdict.confidence === "high"
+                      verdict.agreement === "agree"
                         ? "bg-emerald-100 text-emerald-800"
-                        : verdict.confidence === "medium"
+                        : verdict.agreement === "conflict"
                           ? "bg-amber-100 text-amber-800"
                           : "bg-stone-100 text-stone-600"
                     }`}
                   >
-                    Güven: {{ high: "yüksek", medium: "orta", low: "düşük" }[verdict.confidence]}
+                    Girdi uyumu: {AGREEMENT_LABEL[verdict.agreement]}
                   </span>
                 )}
               </div>
@@ -519,14 +546,30 @@ export default function TryOn() {
                   </li>
                 ))}
               </ul>
+              {!s.utManual && (
+                <dl className="grid gap-1 border-t border-stone-100 pt-2 text-xs">
+                  <div>
+                    <dt className="inline font-medium text-stone-700">Senin seçimin: </dt>
+                    <dd className="inline text-stone-600">{choiceSummary(verdict)}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-medium text-stone-700">Hangi girdiler uyuştu: </dt>
+                    <dd className="inline text-stone-600">{AGREEMENT_TEXT[verdict.agreement]}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-medium text-stone-700">Doğrulanan: </dt>
+                    <dd className="inline text-stone-600">
+                      Henüz hiçbiri. Bu sonuç profesyonel renk analiziyle karşılaştırılmadı; kör bir kullanıcı testi
+                      planlanıyor.
+                    </dd>
+                  </div>
+                </dl>
+              )}
               {verdict.conflict && !s.utManual && (
                 <p className="text-xs text-amber-800">
-                  Kaynaklar farklı yönleri gösteriyor. Renk kartları en çok ağırlığı taşıyor; emin olmak için
-                  testi gün ışığında tekrar yap.
+                  Renk kartları ve sorular farklı yönleri gösteriyor. Renk kartları en çok ağırlığı taşıyor; emin olmak
+                  için testi gün ışığında tekrar yap.
                 </p>
-              )}
-              {verdict.confidence !== "high" && !verdict.conflict && !s.utManual && (
-                <p className="text-xs text-stone-500">Güveni artırmak için 3. adımdaki renk kartlarını tamamla.</p>
               )}
             </div>
           ) : (
