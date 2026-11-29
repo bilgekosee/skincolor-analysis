@@ -55,10 +55,17 @@ Fotoğraf saklanmaz; site fotoğrafı cihazdan çıkarmıyor. Tabloya yalnızca 
 - **Alt ton, bir adım yakın:** Soğuk ile nötr-soğuk gibi komşu sonuçlar isabet sayılır.
 - **Sezon, 4 aile:** İlkbahar / Yaz / Sonbahar / Kış aynı mı?
 - **Sezon, tam:** 10 sezondan aynısı mı?
-- **Güven ne kadar dürüst:** "Yüksek" güvenli sonuçlar "orta/düşük" olanlardan daha mı isabetli? Değilse güven hesabı yanıltıcıdır.
+- **Girdi uyumu bir şey söylüyor mu:** "Uyumlu" sonuçlar "tek kaynak", "çelişkili" ve "belirsiz" olanlardan daha mı isabetli? Bu ölçülene kadar uyum, doğruluk anlamına gelmez ve öyle sunulmaz.
 - **Hangi kart işe yarıyor:** Her çiftin cevabı profesyonel alt tonla ne sıklıkla aynı yönü gösteriyor? Şans seviyesindeki çiftler çıkarılır ya da değiştirilir.
 - **Sorular mı kartlar mı:** İkisinin ayrı ayrı isabeti; ağırlıklar buna göre ayarlanır.
 - **Fotoğrafın sezona katkısı:** Saç açıklığı ve kontrastın sezon ailesini doğru gösterip göstermediği.
+
+## Raporlama
+
+- **Yüzde değil sayı:** Her sonuç sayıyla yazılır, yüzde yalnızca yanında verilir. Örneğin "uyumlu sonuçlarda 6 kişiden 5'i profesyonel sonuçla eşleşti (5/6)", sadece "%83" değil. 15–20 kişide tek bir kişi yüzdeyi çok oynatır.
+- **Her girdi uyumu grubu ayrı:** Uyumlu, tek kaynak, çelişkili ve belirsiz sonuçların isabeti ayrı ayrı ve her biri kendi kişi sayısıyla raporlanır.
+- **Yarım bırakanlar sessizce çıkarılmaz:** Renk kartlarını bitiremeyen ya da bir çifte karar veremeyen katılımcılar ayrı bir satırda raporlanır: kaç kişi, hangi çiftte bıraktı, site ne sonuç verdi. Ana sonuçtan çıkarılırlarsa bu açıkça yazılır.
+- **Ham tablo paylaşılır:** Katılımcıların onayıyla, kimliği belirtmeyen kayıt tablosu sonuçlarla birlikte yayımlanır.
 
 ## Başarı ölçütü
 
@@ -68,10 +75,12 @@ Profesyonel analistler de birbirleriyle her zaman aynı sonuca varmaz, bu yüzde
 - Sezon ailesinde isabet **%60 ve üstü** (şans %25)
 - "Yüksek" güvenli sonuçlarda isabet, diğerlerinden belirgin şekilde yüksek
 
+Hedefler yüzde olarak yazılsa da sonuç her zaman sayıyla birlikte değerlendirilir (örneğin 20 kişide %80 = 16/20).
+
 Bu hedeflerin altında kalınırsa site, sonucu "tahmin" olarak sunmalı ve profesyonel analize yönlendirmeli.
 
 ## Sonra
 
 1. Sonuçlara göre soru ve kart ağırlıklarını (`src/lib/evidence.ts`), sezon eşiklerini (`seasonFor`, `src/lib/color.ts`) ayarla.
 2. İşe yaramayan kart çiftlerini değiştir.
-3. Aynı ölçütlerle küçük bir ikinci tur yap; değişikliğin gerçekten iyileştirip iyileştirmediğine bak.
+3. Bu gruba bakarak bir kart çiftini değiştirmek ya da çıkarmak, değiştirilmiş sürümün doğrulandığı anlamına gelmez; yalnızca kontrol edilmesi gereken bir bulgudur. Değiştirilmiş sürüm, ilk turdakilerle örtüşmeyen **yeni bir grupla** aynı ölçütlerle test edilir. İlk turun sonuçları yeni sürümün başarısı olarak raporlanmaz.
