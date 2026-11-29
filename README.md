@@ -113,6 +113,7 @@ The old rule is kept in [`scripts/legacy-confidence.ts`](scripts/legacy-confiden
 | Photo hue angle does not separate warm from cool | Measured, 396 photos, Deep Armocromia |
 | Photo lightness and contrast carry some season signal | Measured, 41% on 4 seasons vs 25% chance |
 | Old confidence label mostly measured completeness | Measured, exhaustive input sweep |
+| "Same" drape answers pull the undertone toward neutral, even against a clear quiz | Measured, drape-fixed sweep (`pnpm sweep:fixed`) |
 | ±0.2 is the right margin for "leaning" | **Not validated**, design choice |
 | Drape test and quiz give the right undertone | **Not validated** |
 | `agree` results are more accurate than others | **Not validated** |
